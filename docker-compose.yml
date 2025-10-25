@@ -1,0 +1,28 @@
+services:
+  web-server:
+    container_name: server
+    image: nginx
+    ports:
+      - 8080:80
+    volumes:
+      - ./docker/nginx_conf:/etc/nginx/conf.d
+      - ./game_board:/var/www/html
+
+  web-app:
+    container_name: app
+    build:
+      context: docker/php
+    volumes:
+      - ./docker/php/php.ini:/usr/local/etc/php/php.ini
+      - ./game_board:/var/www/html
+
+  database:
+    image: postgres:17-alpine # Using the official PostgreSQL 17 Alpine image
+    environment:
+      - POSTGRES_USER=game_board_user
+      - POSTGRES_PASSWORD=game_board_pass
+    ports:
+      - "5432:5432" # Map host port 5432 to container port 5432
+    volumes:
+      - ./docker/postgreql/data/postgres_data:/var/lib/postgresql/data
+      - ./docker/postgreql/init.sql:/docker-entrypoint-initdb.d/init.sql
